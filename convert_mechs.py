@@ -73,7 +73,7 @@ def merge_duplicate_plog(path):
         merged += 1
     if merged:
         data["reactions"] = [r for i, r in enumerate(rxns) if i not in drop]
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8") as f:  # Windows defaults to cp1252
             yml.dump(data, f)
     return merged
 

@@ -66,3 +66,40 @@ Rules:
 **Next:**
 - Signed research plan and Mei 2020 mechanism file from [ChemE friend's name].
 - Then run `batch_runner.py` and `nudge_test.py` on NH3/air.
+
+---
+
+## 2026-11-24 (Tue), third session
+**Who:** [Hari Jayant]
+
+**Goal:** Collect ammonia mechanisms and convert them to Cantera format. (Files only; no ammonia flames run, since the research plan is not yet signed.)
+
+**Done:**
+- Drafted the research plan with Claude: rationale, hypothesis, procedures, risk and safety, data analysis, roles, bibliography. Sent to [ChemE friend's name] to review before the sponsor signs.
+- Downloaded 6 ammonia mechanisms from the open CollectionOfMechanisms repository on GitHub (MIT license): Glarborg 2018, Nakamura 2017, Shrestha 2021, Stagni 2023, CRECK-NH3 2025, Alzueta 2023.
+- Added `convert_mechs.py`, which converts each mechanism's CHEMKIN files to Cantera YAML and checks that it loads.
+- Command: `python convert_mechs.py`
+
+**Results (`mechanism_check.csv`):** all 6 OK, all contain NH3, NO and H2, all include transport data.
+
+| Mechanism | Species | Reactions |
+| --- | --- | --- |
+| Glarborg 2018 | 151 | 1394 |
+| Shrestha 2021 | 125 | 1099 |
+| Alzueta 2023 | 42 | 281 |
+| Nakamura 2017 | 38 | 232 |
+| CRECK-NH3 2025 | 34 | 273 |
+| Stagni 2023 | 31 | 203 |
+
+**Problems and fixes:**
+- Glarborg's thermo file began with a hidden byte-order-mark character, and its reaction file had an empty THERMO block, both of which stopped the converter. Removed them; originals kept as `.orig` files.
+- Glarborg wrote two pressure-dependent rates as duplicate reactions with negative rate values, which Cantera 3 rejects. The script merges each group into one reaction (Cantera sums the terms), so the math is unchanged. Checked: the merged rate for C2H3 + CH2O <=> C2H4 + HCO equals the hand-calculated sum at 1000 K and 1800 K. Glarborg therefore has 1394 reactions instead of the original 1397.
+- On Windows the script first failed with a UnicodeEncodeError when saving Glarborg; fixed by saving as UTF-8.
+- "Discontinuity at Tmid = 1000" warnings for HOCHO and OHV are small mismatches in thermo fits, common and harmless.
+
+**AI use:** Research plan draft, mechanism search and `convert_mechs.py` by Claude (Anthropic). Checked by loading every mechanism and verifying the merged Glarborg rates by hand.
+
+**Next:**
+- Research plan reviewed and signed.
+- Download Mei 2019 (base mechanism) from CERFACS and the other da Rocha 2019 mechanisms from supplementary materials.
+- First NH3/air runs after the signature.
