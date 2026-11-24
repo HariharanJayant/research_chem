@@ -9,7 +9,7 @@ Rules:
 ---
 
 ## 2026-11-24 (Tue)
-**Who:** [ECE friend's name]
+**Who:** [Hari Jayant]
 
 **Goal:** Test the batch runner before using it on ammonia.
 
