@@ -1,0 +1,7 @@
+mechanism,species,reactions,has_NH3,has_NO,has_H2,has_transport,has_carbon,status,note
+Alzueta-2023,42,281,True,True,True,True,True,OK,"YAML supplied, not converted"
+CRECK-NH3,34,273,True,True,True,True,True,OK,converted from chem.dat
+Glarborg,151,1394,True,True,True,True,True,OK,converted from mech.dat; merged 2 duplicate PLOG group(s)
+Nakamura,38,232,True,True,True,True,True,OK,converted from chem.inp
+Shrestha,125,1099,True,True,True,True,True,OK,converted from chem.txt
+Stagni-2023,31,203,True,True,True,True,True,OK,converted from chem.dat
