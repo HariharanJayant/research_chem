@@ -1,0 +1,5 @@
+{'mechanism': 'Shrestha.yaml', 'fuel': 'NH3:0.6,H2:0.4', 'phi': 1.1, 'P_atm': 5.0, 'T_K': 298.0, 'converged': False, 'error': 'CanteraError: Could not find a solution for the 1D problem', 'runtime_s': 2680.39}
+{'mechanism': 'Shrestha.yaml', 'fuel': 'NH3:0.6,H2:0.4', 'phi': 1.3499999999999999, 'P_atm': 5.0, 'T_K': 298.0, 'converged': False, 'error': 'CanteraError: Could not find a solution for the 1D problem', 'runtime_s': 2052.59}
+{'mechanism': 'Shrestha.yaml', 'fuel': 'NH3:0.6,H2:0.4', 'phi': 1.25, 'P_atm': 5.0, 'T_K': 298.0, 'converged': False, 'error': 'CanteraError: Could not find a solution for the 1D problem', 'runtime_s': 2442.84}
+{'mechanism': 'Shrestha.yaml', 'fuel': 'NH3:0.6,H2:0.4', 'phi': 1.2999999999999998, 'P_atm': 5.0, 'T_K': 298.0, 'converged': False, 'error': 'CanteraError: Could not find a solution for the 1D problem', 'runtime_s': 2609.87}
+{'mechanism': 'Shrestha.yaml', 'fuel': 'NH3:0.6,H2:0.4', 'phi': 1.4, 'P_atm': 5.0, 'T_K': 298.0, 'converged': False, 'error': 'CanteraError: Could not find a solution for the 1D problem', 'runtime_s': 2913.71}
