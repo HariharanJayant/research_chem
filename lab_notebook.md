@@ -103,3 +103,75 @@ Rules:
 - Research plan reviewed and signed.
 - Download Mei 2019 (base mechanism) from CERFACS and the other da Rocha 2019 mechanisms from supplementary materials.
 - First NH3/air runs after the signature.
+
+---
+
+## 2026-11-25 (Wed), second session
+**Who:** [name of whoever ran the tests]
+
+**Research plan signed:** [date] by [teacher's name]. (All runs below were made after this date.)
+
+**Goal:** First ammonia simulations: quick check, then the main run (every mechanism at every condition), then NO nudge tests for every mechanism.
+
+**Conditions (final):** pure NH3 and 60% NH3 / 40% H2 (by mole) in air; phi 0.8 to 1.4 in steps of 0.05; 1 and 5 atm; 298 K. 40% H2 chosen instead of 30% because experimental flame speeds exist for 40% at 1 and 5 atm but not for 30% at 5 atm.
+
+**Test 0 (quick check):**
+`python batch_runner.py --mech mechs/Stagni-2023/Stagni-2023.yaml --fuel NH3:1 --phi 0.9 1.1 3 --pressure 1 --temp 298 --out test0_nh3.csv`
+- 3 of 3 converged in about 2 s each. Su = 6.16, 7.46, 9.02 cm/s at phi = 0.9, 1.0, 1.1. Measured at phi = 1.0: 6.1 to 7.0 cm/s (8 labs). Pipeline works on ammonia.
+
+**Main run:**
+`python batch_runner.py --mech mechs/Glarborg/Glarborg.yaml mechs/Nakamura/Nakamura.yaml mechs/Shrestha/Shrestha.yaml mechs/Stagni-2023/Stagni-2023.yaml mechs/CRECK-NH3/CRECK-NH3.yaml mechs/Alzueta-2023/Alzueta-2023.yaml --fuel NH3:1 NH3:0.6,H2:0.4 --phi 0.8 1.4 13 --pressure 1 5 --temp 298 --out results_main.csv`
+- 307 of 312 flames converged.
+- 5 failed, all Shrestha, 40% H2, 5 atm, rich (phi = 1.10, 1.25, 1.30, 1.35, 1.40), each after 34 to 49 minutes ("Could not find a solution for the 1D problem"). Logged in `results_main_failures.log`.
+- Typical time per flame: under 15 s for the four small mechanisms; 4 to 7 min for Glarborg; 2 to 14 min for Shrestha at 1 atm, about 35 min at 5 atm with H2.
+
+**Flame speed vs experiments** (`fig1_flame_speed_vs_experiments.png`, `flame_speed_error_summary.csv`; mean absolute error against measured points):
+
+| Mechanism | NH3, 1 atm | NH3, 5 atm | 40% H2, 1 atm | 40% H2, 5 atm |
+| --- | --- | --- | --- | --- |
+| CRECK-NH3 | 1.5 cm/s | 0.4 | 1.4 | 0.3 |
+| Shrestha | 1.0 | 0.8 | 2.0 | 0.8 (12 of 15 points) |
+| Stagni-2023 | 1.7 | 0.8 | 3.5 | 3.5 |
+| Nakamura | 1.6 | 1.4 | 3.0 | 4.5 |
+| Alzueta-2023 | 4.1 | 2.1 | 4.8 | 3.7 |
+| Glarborg | 5.5 | 3.3 | 8.9 | 6.8 |
+
+- CRECK-NH3 and Shrestha match the experiments best. Glarborg and Alzueta-2023 predict flames that are too fast everywhere (Glarborg 11.7 cm/s at phi = 1.0, 1 atm, vs 6.1 to 7.0 measured).
+- All mechanisms over-predict the leanest pure-NH3 points (measured 2.1 cm/s at phi = 0.8).
+
+**NO disagreement** (`fig2_NO_spread.png`, `NO_spread_summary.csv`; NO 1 cm past the flame front):
+- Lean and stoichiometric (phi 0.8 to 1.0): the highest prediction is about 2 times the lowest at every pressure and fuel. Example, pure NH3, phi = 1.0, 1 atm: 2466 ppm (Shrestha) to 5286 ppm (Glarborg).
+- Ordering is the same almost everywhere on the lean side: Glarborg > Alzueta > CRECK > Nakamura ≈ Stagni > Shrestha. Shrestha is the low outlier by a wide margin.
+- Rich side (phi 1.1 to 1.4): NO falls to tens or hundreds of ppm. The ratio between mechanisms reaches 9 to 15, mainly because the predicted rich drop-off happens at slightly different phi in each mechanism.
+
+**Nudge tests** (pure NH3, phi = 1.0, 1 atm, 298 K, +5% per reaction), e.g.:
+`python nudge_test.py --mech mechs/Stagni-2023/Stagni-2023.yaml --fuel NH3:1 --phi 1.0 --pressure 1 --temp 298`
+- All 6 mechanisms finished with 0 failed reactions (281, 273, 1394, 232, 1099, 203 reactions).
+- Output: `nudge_<mechanism>_NH31_phi1.0_P1.0.csv` and `.png` for each.
+- The same small set of reactions tops every mechanism's list:
+  - NH + OH <=> H + HNO (raises NO, +0.20 to +0.37)
+  - NH + NO <=> H + N2O (lowers NO, -0.19 to -0.31)
+  - N + NO <=> N2 + O (lowers NO, about -0.2; Nakamura writes it backwards as N2 + O <=> N + NO, same reaction)
+  - H + O2 <=> O + OH (raises NO, +0.23 to +0.30)
+  - N + OH <=> H + NO (raises NO, +0.10 to +0.16)
+  - NH2 + NO <=> H2O + N2 (lowers NO, about -0.1)
+- Only 11 to 16 reactions per mechanism have |S_NO| above 0.05, out of 200 to 1400. This is a first sign the hypothesis (5 or fewer reactions explain most of the disagreement) is plausible.
+- Nakamura lists NH2 + NO <=> H2O + N2 as two duplicate entries (S = -0.20 and +0.12); they must be added together (net about -0.09) when comparing with other mechanisms.
+
+**Rate constants of the top reactions at 1800 K** (`rate_constants_1800K_top_reactions.csv`): biggest differences between mechanisms are in NH2 + O <=> H + HNO (factor 5.9), NH + NH2 <=> H + N2H2 (3.2), NH2 + NO <=> NNH + OH (2.3), NH + NO <=> N2 + OH (2.2) and NH + NO <=> H + N2O (1.9). Shrestha has the highest values of NH2 + NO <=> NNH + OH and NH + NO <=> H + N2O, both of which remove NO. These are the first candidates for the swap tests. (Alzueta names N2H2 as tHNNH/cHNNH, so that reaction was not matched there.)
+
+**Checks:**
+- The pipeline was re-tested on ammonia: a flame marked as failed was re-solved by continuation (see below) and matched the original result to 0.03% in flame speed and 0.04% in NO.
+- Flame speeds were compared against 296 independent measurements from 10 papers (previous entry).
+
+**Problems:**
+- 5 Shrestha failures at 5 atm with H2 (above). Added `retry_failed.py`, which starts from the nearest converged phi and steps toward the failed one, re-using each solution as the next starting guess. Not yet run on the 5 cases.
+- `nudge_gri30_CH41_phi1.0_P1.0.csv` re-uploaded with this batch is the old methane test from 2026-11-24, not new data.
+
+**AI use:** Claude (Anthropic) wrote `retry_failed.py` and the analysis code, made `fig1` and `fig2`, computed the error, NO-spread and rate-constant tables, and drafted this entry. The simulations were run by [name] on the team's PC. Checked as described under Checks. The chemical explanation of why these reactions matter is still to be written by [ChemE friend's name].
+
+**Next:**
+- Run `python retry_failed.py --results results_main.csv` for the 5 Shrestha failures.
+- Repeat nudge tests at phi = 1.4 and at 5 atm, and for the 40% H2 fuel.
+- [ChemE friend's name]: write the chemical interpretation of the top reactions (which species, NO made or destroyed, why Shrestha predicts less NO).
+- Pick swap-test reactions from the nudge results and the rate-constant table.
