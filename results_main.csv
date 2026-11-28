@@ -311,3 +311,5 @@ Shrestha.yaml,"NH3:0.6,H2:0.4",1.3499999999999999,5.0,298.0,False,,,,,,,2052.59,
 Shrestha.yaml,"NH3:0.6,H2:0.4",1.25,5.0,298.0,False,,,,,,,2442.84,CanteraError: Could not find a solution for the 1D problem
 Shrestha.yaml,"NH3:0.6,H2:0.4",1.2999999999999998,5.0,298.0,False,,,,,,,2609.87,CanteraError: Could not find a solution for the 1D problem
 Shrestha.yaml,"NH3:0.6,H2:0.4",1.4,5.0,298.0,False,,,,,,,2913.71,CanteraError: Could not find a solution for the 1D problem
+Shrestha.yaml,"NH3:0.6,H2:0.4",1.1,5.0,298.0,True,15.474024804909082,918.8812205377882,1048.6204213952014,2144.629227180883,195,3.0,3011.87,solved by continuation
+Shrestha.yaml,"NH3:0.6,H2:0.4",1.25,5.0,298.0,True,14.563285523386204,94.21443497053265,95.31820769631814,2063.0991208153127,177,3.0,351.41,solved by continuation

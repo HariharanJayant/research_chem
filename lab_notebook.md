@@ -106,8 +106,46 @@ Rules:
 
 ---
 
+## 2026-11-25 (Wed)
+**Who:** [Jesus Salaazar]
+
+**Goal:** Build the experimental dataset the mechanisms will be validated against. (Literature data only; no simulations run, since the research plan is not yet signed.)
+
+**Done:**
+- Found the ChemKED database (github.com/pr-omethe-us/ChemKED-database, CC BY 4.0). Its `ammonia` folder holds published ammonia measurements in machine-readable form, curated by the ELTE Chemical Kinetics Laboratory (ReSpecTh), each with the DOI of the original paper. This replaces digitizing points off figures by hand.
+- Added `extract_flame_data.py`, which pulls every laminar flame speed measurement into one CSV.
+- Command: `python extract_flame_data.py downloads/ChemKED-database/ammonia`
+
+**Results:**
+- `experimental_flame_speeds.csv`: 1504 measurements from 17 papers (NH3, NH3/H2, NH3/CO; 0.5 to 10 atm; 298 to 476 K). 47 duplicate rows removed (the same point listed in two series of one paper).
+- `validation_targets_inscope.csv`: 296 points that match our conditions (NH3/H2 in air, about 298 K) from 10 papers. Plot: `validation_targets_inscope.png`.
+- NH3/air, phi = 1.0, 1 atm, 298 K: 8 labs measured 6.10 to 7.00 cm/s (mean 6.54). So the experiments themselves agree to about plus or minus 0.5 cm/s, which sets how close a mechanism needs to be to count as "agreeing."
+- Coverage at the conditions in the plan:
+
+| H2 in fuel | 1 atm | 3 atm | 5 atm |
+| --- | --- | --- | --- |
+| 0% | 28 points, 8 papers | 6 points | 6 points |
+| 30% | 12 points, 3 papers | none | none |
+| 40% | 47 points, 5 papers | 14 points | 19 points |
+
+**Checks:**
+- Equivalence ratio recomputed from each mixture's composition (NH3 + 0.75 O2, H2 + 0.5 O2, CO + 0.5 O2) matched the reported value for every one of the 1504 points (all within 0.02). This confirms the compositions were read correctly.
+
+**Decision needed:** No one has measured 30% H2 at 5 atm, so the plan's 30% H2 blend cannot be validated at high pressure. 40% H2 has data at 1, 3 and 5 atm from three groups. Proposal: change the blend in the research plan from 30% to 40% H2 before it is signed.
+
+**Mechanism note:** Mei 2019 is still not in hand. The CERFACS page lists a YAML file but no working link was found, and the journal's supplementary files are behind a paywall. Try downloading it in a browser or through the school library, or email the corresponding author.
+
+**AI use:** Claude (Anthropic) found the database, wrote `extract_flame_data.py`, and ran it. Checked by the equivalence-ratio cross-check above and by comparing the phi = 1 NH3/air values against the 6 to 7 cm/s range reported in the literature.
+
+**Next:**
+- Decide 30% vs 40% H2, update the plan, get it signed.
+- Get the Mei 2019 file.
+- After signing: run all mechanisms at the validation conditions and compare.
+
+---
+
 ## 2026-11-25 (Wed), second session
-**Who:** [name of whoever ran the tests]
+**Who:** [Hari Jayant]
 
 **Research plan signed:** [date] by [teacher's name]. (All runs below were made after this date.)
 
@@ -175,3 +213,41 @@ Rules:
 - Repeat nudge tests at phi = 1.4 and at 5 atm, and for the 40% H2 fuel.
 - [ChemE friend's name]: write the chemical interpretation of the top reactions (which species, NO made or destroyed, why Shrestha predicts less NO).
 - Pick swap-test reactions from the nudge results and the rate-constant table.
+
+---
+
+## 2026-11-28 (Sat)
+**Who:** [Hari Jayant]
+
+**Goal:** Fix the failed Shrestha flames, then repeat the NO nudge test at three more conditions for all 6 mechanisms.
+
+**Retry of failed flames:**
+`python retry_failed.py --results results_main.csv`
+- Fixed 2 of 5: Shrestha, 40% H2, 5 atm, phi = 1.10 (Su = 15.47 cm/s, NO = 1049 ppm) and phi = 1.25 (Su = 14.56 cm/s, NO = 95 ppm).
+- phi = 1.30, 1.35, 1.40 still failed after stepping from phi = 1.25 in steps of 0.025. Stopped there (each attempt takes 30+ minutes). These 3 points are left out of the results; 309 of 312 flames are now complete.
+
+**Nudge tests (18 new runs, 0 failed reactions in any run):**
+- `for %m in (Stagni-2023 CRECK-NH3 Nakamura Alzueta-2023 Shrestha Glarborg) do python nudge_test.py --mech mechs/%m/%m.yaml --fuel NH3:1 --phi 1.4 --pressure 1 --temp 298`
+- same with `--phi 1.0 --pressure 5`
+- same with `--fuel NH3:0.6,H2:0.4 --phi 1.0 --pressure 1`
+- With the 6 from 2026-11-25 there are now 24 nudge tests: 6 mechanisms x 4 conditions.
+
+**Comparison** (`compare_nudges.py`, `nudge_comparison.png`, `nudge_comparison_<condition>.csv`): the script lines up the same reaction across mechanisms even when it is written differently (reversed, different third-body label, duplicate entries added together, Alzueta's tHNNH/cHNNH counted as N2H2).
+
+**Results:**
+- Only 18 to 27 reactions matter (|S_NO| > 0.05 in at least one mechanism) at each condition, out of 200 to 1400 per mechanism.
+- phi = 1.0, 5 atm: almost the same list and order as 1 atm. NH + OH <=> H + HNO, H + O2 <=> O + OH, NH + NO <=> H + N2O and N + NO <=> N2 + O are the top four in every mechanism.
+- 40% H2: H + O2 <=> O + OH becomes the top reaction in all six (+0.34 to +0.39). NH + OH <=> H + HNO drops to +0.10 to +0.25.
+- phi = 1.4 (rich): the picture changes completely. NO is only 6 to 18 ppm. The biggest effects are NH + OH <=> H + HNO (+0.59 to +0.78) and the two NH2 + NO reactions, which remove NO (NH2 + NO <=> NNH + OH: -0.41 to -0.60; NH2 + NO <=> H2O + N2: -0.16 to -0.53). H + O2 <=> O + OH flips to lowering NO in 5 of 6 mechanisms.
+- Where the mechanisms disagree most on how much a reaction matters (the "spread" column):
+  - rich: NH2 + NO <=> H2O + N2 (Shrestha -0.16 vs Glarborg -0.53), NH + NH2 <=> H + N2H2 (+0.05 to -0.29), 2 NH2 <=> H2 + N2H2 (+0.08 to -0.26), NH3 <=> H + NH2 (+0.13 to +0.40)
+  - lean/stoichiometric: NH + OH <=> H + HNO (+0.20 to +0.42), NH2 + O <=> H + HNO (Shrestha +0.02 to +0.03 vs others +0.07 to +0.13)
+- Shrestha stands out at phi = 1.0: NNH <=> H + N2 (+0.08 to +0.11) and NNH + O2 <=> HO2 + N2 (-0.08 to -0.10) matter only in Shrestha; in the other five they are near zero. CRECK is the only mechanism with NH + OH <=> H2 + NO.
+
+**Checks:** 0 failed reactions in all 18 runs. Baseline Su and NO in each nudge file match `results_main.csv` for the same mechanism and condition.
+
+**AI use:** Claude (Anthropic) wrote `compare_nudges.py`, made `nudge_comparison.png` and the comparison tables, and drafted this entry. Runs by [name]. The chemical explanation of these results is to be written by [ChemE friend's name].
+
+**Next:**
+- [Jesus Salazar]: write the chemical interpretation (see the questions list), including why the NNH reactions matter only in Shrestha, and why the important reactions change in rich flames.
+- Pick 5 to 8 swap-test reactions using `nudge_comparison.png` (important) and `rate_constants_1800K_top_reactions.csv` (disagreement).
