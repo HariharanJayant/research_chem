@@ -1,0 +1,9 @@
+# Reactions to swap, one per line (either direction is fine). Lines starting with # are ignored.
+# Starting list from the nudge tests; ChemE 1 and ChemE 2 should edit it and justify each one.
+NH2 + NO <=> NNH + OH
+NH2 + NO <=> H2O + N2
+NH + NO <=> H + N2O
+NH + OH <=> H + HNO
+NH2 + O <=> H + HNO
+NNH <=> H + N2
+NNH + O2 <=> HO2 + N2
