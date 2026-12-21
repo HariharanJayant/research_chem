@@ -1,0 +1,6 @@
+# The 5 reactions that closed the most gap one at a time (Shrestha <- Stagni-2023, Dec 21)
+NNH <=> H + N2
+NH + NO <=> H + N2O
+NNH + O2 <=> HO2 + N2
+NH2 + O <=> H + HNO
+NH2 + NO <=> NNH + OH

@@ -186,6 +186,7 @@ def main():
     p.add_argument("--temp", type=float, default=298.0, help="K")
     p.add_argument("--reactions", nargs="*", default=[])
     p.add_argument("--reaction-file", default=None)
+    p.add_argument("--name", default="", help="extra label for the output files, e.g. top3")
     p.add_argument("--workers", type=int, default=max(1, cpu_count() - 1))
     a = p.parse_args()
 
@@ -203,7 +204,7 @@ def main():
     t0 = time.time()
     cond = f"{a.fuel.replace(':', '').replace(',', '_')}_phi{a.phi}_P{a.pressure}"
     os.makedirs("swap_mechs", exist_ok=True)
-    tag = f"{a.target}_from_{a.donor}"
+    tag = f"{a.target}_from_{a.donor}" + (f"_{a.name}" if a.name else "")
 
     # build every modified mechanism
     cases = [("A: " + a.target, mech_path(a.target)), ("B: " + a.donor, mech_path(a.donor))]

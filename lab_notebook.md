@@ -251,3 +251,64 @@ Rules:
 **Next:**
 - [Jesus Salazar]: write the chemical interpretation (see the questions list), including why the NNH reactions matter only in Shrestha, and why the important reactions change in rich flames.
 - Pick 5 to 8 swap-test reactions using `nudge_comparison.png` (important) and `rate_constants_1800K_top_reactions.csv` (disagreement).
+
+---
+
+## 2026-12-21 (Mon)
+**Who:** [MechE friend's name]
+
+**Goal:** Swap tests. These test the hypothesis that five or fewer reactions explain at least 70% of the NO disagreement between mechanisms.
+
+**Method:** `swap_test.py` takes a target mechanism (A) and a donor (B). It copies B's version of each listed reaction into A, one at a time and then all together, re-solves the flame, and reports the share of the NO gap closed: 100 x (NO_swapped - NO_A) / (NO_B - NO_A). It also swaps only the thermochemistry (B's thermo data for every species both share). All runs: pure NH3/air, phi = 1.0, 1 atm, 298 K, NO measured 1 cm past the flame front. Shrestha was the target because it predicts the lowest NO. Every modified mechanism is saved in `swap_mechs/` so any result can be checked.
+
+**Check of the script:** rebuilding a mechanism through the script with nothing swapped reproduced the original flame exactly (Stagni-2023: Su 7.4587 cm/s, NO 3607.47 ppm in both cases; Nakamura: 7.3814 cm/s, 3688.61 ppm in both). Swaps of reactions that Stagni-2023 and Glarborg write with identical rates gave identical results in both pairs, as expected.
+
+**Commands (one line each):**
+- `python swap_test.py --target Shrestha --donor Stagni-2023 --fuel NH3:1 --phi 1.0 --pressure 1 --reaction-file swap_list.txt`
+- same with `--donor Glarborg`
+- `python swap_test.py --target Shrestha --donor Stagni-2023 --fuel NH3:1 --phi 1.0 --pressure 1 --reaction-file swap_list_top3.txt --name top3`
+- same with `swap_list_top5.txt --name top5`
+- `python swap_test.py --target Shrestha --donor Glarborg --fuel NH3:1 --phi 1.0 --pressure 1 --reaction-file swap_list_broad.txt --name broad` (24 reactions)
+
+**Results, Shrestha (2466 ppm) vs Stagni-2023 (3607 ppm):**
+
+| Swap | NO gap closed |
+| --- | --- |
+| NNH <=> H + N2 alone | 47% |
+| NH + NO <=> H + N2O alone | 42% |
+| NNH + O2 <=> HO2 + N2 alone | 32% |
+| NH2 + O <=> H + HNO alone | 16% |
+| NH2 + NO <=> NNH + OH alone | 9% |
+| Top 3 together | 115% |
+| Top 5 together | 143% |
+| Thermochemistry only | 2% |
+
+- **Hypothesis supported for this pair:** 3 reactions close more than 70% of the gap (115%; above 100% means they overshoot).
+- The overshoot shows the swaps interact. With the top 3 swapped, the flame speed became 11.08 cm/s, faster than either original mechanism (6.79 and 7.46). The hybrid matches NO, but it is not a consistent mechanism.
+
+**Results, Shrestha (2466 ppm) vs Glarborg (5286 ppm):**
+
+| Swap | NO gap closed |
+| --- | --- |
+| NNH <=> H + N2 alone | 19% |
+| NH + NO <=> H + N2O alone | 17% |
+| NNH + O2 <=> HO2 + N2 alone | 13% |
+| H + N2O <=> N2 + OH alone | 7% |
+| The 7 reactions in `swap_list.txt` together | 49% |
+| All 24 reactions in `swap_list_broad.txt` together | 74% |
+| Thermochemistry only | 2% |
+| All 24 + thermochemistry | 81% |
+
+- **Hypothesis not supported for this pair:** about half the gap comes from the same three reactions, but reaching 70% takes 24 reactions. The rest is spread over many small differences. Glarborg also predicts a much faster flame (11.69 vs 6.79 cm/s).
+
+**Main findings so far:**
+1. The same three reactions are the top three in both pairs: NNH <=> H + N2, NH + NO <=> H + N2O and NNH + O2 <=> HO2 + N2.
+2. The disagreement comes from reaction rates, not thermochemistry (2% in both pairs).
+3. Shrestha's NNH chemistry is the outlier. Swapping in another mechanism's NNH <=> H + N2 alone raised Shrestha's flame speed from 6.79 to 9.75 cm/s and its NO by 539 ppm.
+
+**AI use:** Claude (Anthropic) wrote `swap_test.py` and the three reaction lists, checked the script as described above, and drafted this entry. Runs by [MechE friend's name]. The starting reaction list came from the nudge tests and still needs to be justified by [ChemE 1] and [ChemE 2].
+
+**Next:**
+- ChemE 1 and ChemE 2: explain in their own words why NNH <=> H + N2 changes both NO and flame speed so much, and why NH + NO <=> H + N2O matters.
+- Find which reactions make up the remaining Glarborg gap, and check the core H2/O2 chemistry, which may explain Glarborg's faster flame.
+- Repeat the top-3 swap at 5 atm, with 40% H2, and at phi = 1.4, to see whether the same three reactions matter there too.

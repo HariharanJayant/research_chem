@@ -1,0 +1,25 @@
+# Every reaction with |NO sensitivity| > 0.05 in any mechanism (pure NH3, phi 1.0, 1 atm; nudge_comparison)
+NH + OH <=> H + HNO
+NH + NO <=> H + N2O
+H + O2 <=> O + OH
+N + NO <=> N2 + O
+N + OH <=> H + NO
+NH2 + O <=> H + HNO
+NH2 + NO <=> H2O + N2
+NH + NO <=> N2 + OH
+NH + NH2 <=> H + N2H2
+HNO <=> H + NO
+NH2 + OH <=> H2O + NH
+NNH <=> H + N2
+H + N2O <=> N2 + OH
+H + NH2 <=> H2 + NH
+NNH + O2 <=> HO2 + N2
+NH + O <=> H + NO
+H + NH <=> H2 + N
+N + O2 <=> NO + O
+2 NH2 <=> H2 + N2H2
+NH2 + NO <=> NNH + OH
+H + HNO <=> H2 + NO
+NH + O2 <=> HNO + O
+NH + OH <=> H2O + N
+H + O2 (+M) <=> HO2 (+M)
