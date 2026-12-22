@@ -1,0 +1,8 @@
+# Rich flame (phi 1.4): reactions with the biggest NO sensitivity in the nudge tests (nudge_comparison, phi 1.4)
+NH + OH <=> H + HNO
+NH2 + NO <=> NNH + OH
+NH2 + NO <=> H2O + N2
+NH + NH2 <=> H + N2H2
+H + NH2 (+M) <=> NH3 (+M)
+2 NH2 <=> H2 + N2H2
+NH + NO <=> H + N2O
